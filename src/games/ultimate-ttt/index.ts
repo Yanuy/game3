@@ -161,6 +161,10 @@ export default function createUltimateTTT(ctx: GameContext): GameHandle {
   });
   const { overlay, particles } = shell;
   const solo = ctx.mode === 'solo';
+  const net = ctx.net ?? null;
+  const online = ctx.mode === 'online-host' || ctx.mode === 'online-guest';
+  // Host plays X (turn 1), guest plays O (turn 2).
+  const myTurn = online && net ? (net.isHost ? 1 : 2) : 0;
 
   const state: State = {
     cells: new Int8Array(81),
@@ -504,12 +508,16 @@ export default function createUltimateTTT(ctx: GameContext): GameHandle {
     const m = state.metaWinner;
     if (m === 3) return { text: 'Draw game', mark: 0, color: '#cbd5e1' };
     if (m) {
-      const text = solo ? (m === 1 ? 'You win!' : 'CPU wins') : m === 1 ? 'X wins!' : 'O wins!';
+      let text: string;
+      if (online) text = m === myTurn ? 'You win!' : 'You lose';
+      else if (solo) text = m === 1 ? 'You win!' : 'CPU wins';
+      else text = m === 1 ? 'X wins!' : 'O wins!';
       return { text, mark: m, color: m === 1 ? X_C : O_C };
     }
     const you = state.turn === 1 ? X_C : O_C;
     let text: string;
-    if (solo) text = state.turn === 2 ? 'CPU thinking…' : 'Your move';
+    if (online) text = state.turn === myTurn ? 'Your move' : 'Opponent’s move';
+    else if (solo) text = state.turn === 2 ? 'CPU thinking…' : 'Your move';
     else text = state.turn === 1 ? 'X to move' : 'O to move';
     if (state.activeBoard === -1) text += ' · play anywhere';
     return { text, mark: state.turn, color: you };
@@ -679,15 +687,40 @@ export default function createUltimateTTT(ctx: GameContext): GameHandle {
     const m = state.metaWinner;
     let title: string;
     if (m === 3) title = 'Draw game';
+    else if (online) title = m === myTurn ? 'You win! 🎉' : 'You lose';
     else if (solo) title = m === 1 ? 'You win! 🎉' : 'CPU wins';
     else title = m === 1 ? 'X wins! 🎉' : 'O wins! 🎉';
+
+    const buttons: { label: string; onClick: () => void; primary?: boolean; key?: string }[] = [];
+    if (!online) {
+      buttons.push({ label: 'Play again', primary: true, key: 'Enter', onClick: newGame });
+    } else if (net!.isHost) {
+      buttons.push({
+        label: 'Rematch',
+        primary: true,
+        key: 'Enter',
+        onClick: () => {
+          newGame();
+          net!.send({ t: 'reset' });
+        },
+      });
+    }
+    buttons.push({ label: 'Exit', onClick: () => ctx.exit() });
+
+    const base = `Boards  ${boardsWon(1)} — ${boardsWon(2)}`;
     overlay.panel({
       title,
-      subtitle: `Boards  ${boardsWon(1)} — ${boardsWon(2)}`,
-      buttons: [
-        { label: 'Play again', primary: true, key: 'Enter', onClick: newGame },
-        { label: 'Exit', onClick: () => ctx.exit() },
-      ],
+      subtitle: online && !net!.isHost ? `${base} · Waiting for host…` : base,
+      buttons,
+    });
+  }
+
+  function showPeerLeft(): void {
+    phase = 'over';
+    overlay.panel({
+      title: 'Opponent left',
+      subtitle: 'The other player disconnected.',
+      buttons: [{ label: 'Exit', primary: true, onClick: () => ctx.exit() }],
     });
   }
 
@@ -695,6 +728,7 @@ export default function createUltimateTTT(ctx: GameContext): GameHandle {
   function onPointer(e: PointerEvent): void {
     if (phase !== 'play') return;
     if (solo && (state.turn === 2 || aiPending)) return; // ignore during AI turn
+    if (online && state.turn !== myTurn) return; // not your turn
     shell.audio.resume();
     const { x, y } = shell.surface.toLocal(e);
     const cell = hit(x, y);
@@ -711,32 +745,82 @@ export default function createUltimateTTT(ctx: GameContext): GameHandle {
       return;
     }
     place(b, c, state.turn);
+    if (online) net!.send({ t: 'move', b, c });
+  }
+
+  /** Apply a validated move received from the remote peer. */
+  function applyRemoteMove(b: number, c: number): void {
+    if (phase !== 'play') return;
+    if (b < 0 || b > 8 || c < 0 || c > 8) return;
+    if (state.cells[b * 9 + c] !== 0 || !isPlayable(b)) return;
+    place(b, c, state.turn);
+  }
+
+  /** Reset to a fresh game and enter play (used by rematch/reset). */
+  function startPlay(): void {
+    resetBoard();
+    overlay.hide();
+    phase = 'play';
   }
 
   function onKey(e: KeyboardEvent): void {
     if (e.code === 'Escape') {
       e.preventDefault();
-      newGame();
+      if (online) {
+        if (net!.isHost) {
+          newGame();
+          net!.send({ t: 'reset' });
+        }
+      } else newGame();
       return;
     }
     if ((e.code === 'Enter' || e.code === 'Space') && phase !== 'play') {
       e.preventDefault();
-      newGame();
+      if (online) {
+        if (net!.isHost) {
+          newGame();
+          net!.send({ t: 'reset' });
+        }
+      } else newGame();
     }
   }
 
   shell.surface.canvas.addEventListener('pointerdown', onPointer);
   window.addEventListener('keydown', onKey);
 
+  // Online wiring: relay moves + resets, watch presence.
+  let offMsg: (() => void) | undefined;
+  let offPres: (() => void) | undefined;
+  if (net) {
+    offMsg = net.onMessage((data) => {
+      const m = data as { t?: string; b?: number; c?: number };
+      if (m.t === 'move') applyRemoteMove(m.b! | 0, m.c! | 0);
+      else if (m.t === 'reset') startPlay();
+    });
+    offPres = net.onPresence((count) => {
+      if (count < 2 && phase !== 'over') showPeerLeft();
+    });
+  }
+
   shell.onUpdate(update);
   shell.onRender(render);
   shell.start();
-  showStart();
+
+  if (online) {
+    // Both peers begin from the identical empty board; host (X) moves first.
+    startPlay();
+    shell.audio.resume();
+    overlay.toast(myTurn === 1 ? 'You are X — your move' : 'You are O — X moves first', 2400);
+  } else {
+    showStart();
+  }
 
   return {
     destroy() {
       shell.surface.canvas.removeEventListener('pointerdown', onPointer);
       window.removeEventListener('keydown', onKey);
+      offMsg?.();
+      offPres?.();
       shell.destroy();
     },
   };

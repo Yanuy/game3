@@ -387,14 +387,24 @@ function NativeStage({ game, mode }: { game: NativeGameEntry; mode: LaunchMode }
 
 function NetPill({ session }: { session: RoomSession }): JSX.Element {
   const [rtt, setRtt] = useState(0);
+  const [transport, setTransport] = useState(session.transport);
   useEffect(() => {
     const t = window.setInterval(() => setRtt(session.rttMs), 1000);
-    return () => clearInterval(t);
+    const off = session.onTransport((tp) => setTransport(tp));
+    return () => {
+      clearInterval(t);
+      off();
+    };
   }, [session]);
+  const p2p = transport === 'p2p';
   return (
-    <span class="net-pill" title="Room code · latency">
+    <span
+      class="net-pill"
+      title={p2p ? 'Direct peer-to-peer connection · latency' : 'Relayed connection · latency'}
+    >
       <span class="status-dot is-on" />
-      {session.code} · {rtt}ms
+      {session.code} · <b style={p2p ? 'color:var(--accent-green)' : ''}>{p2p ? 'P2P' : 'Relay'}</b>
+      {rtt > 0 ? ` · ${rtt}ms` : ''}
     </span>
   );
 }
