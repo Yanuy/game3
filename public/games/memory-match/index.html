@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Memory Match</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color: #eaf0ff;
+        background:
+          radial-gradient(50vw 40vh at 20% -10%, rgba(244, 114, 182, 0.16), transparent 60%),
+          radial-gradient(50vw 40vh at 100% 110%, rgba(251, 113, 133, 0.14), transparent 60%),
+          #060912;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 20px;
+        min-height: 100%;
+      }
+      .hud {
+        display: flex;
+        gap: 26px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        font-size: 1.1rem;
+      }
+      .hud span {
+        color: #a9b4d0;
+        font-weight: 500;
+      }
+      #board {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        width: min(92vw, 92vh, 460px);
+        aspect-ratio: 1;
+      }
+      .card {
+        position: relative;
+        border-radius: 14px;
+        cursor: pointer;
+        transform-style: preserve-3d;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .card.flipped,
+      .card.matched {
+        transform: rotateY(180deg);
+      }
+      .card.matched {
+        cursor: default;
+      }
+      .face {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        backface-visibility: hidden;
+        font-size: clamp(1.6rem, 8vw, 2.6rem);
+        user-select: none;
+      }
+      .front {
+        background: linear-gradient(135deg, #1a2338, #232f4d);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #6ee7ff;
+        font-size: 1.5rem;
+      }
+      .back {
+        background: linear-gradient(135deg, #f472b6, #a855f7);
+        transform: rotateY(180deg);
+        box-shadow: 0 8px 24px rgba(168, 85, 247, 0.35);
+      }
+      .card.matched .back {
+        filter: saturate(0.7) brightness(1.1);
+        outline: 2px solid rgba(255, 255, 255, 0.5);
+      }
+      button {
+        font: inherit;
+        font-weight: 700;
+        color: #0a0a12;
+        background: linear-gradient(135deg, #6ee7ff, #a855f7);
+        border: 0;
+        padding: 0.6em 1.3em;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .win {
+        text-align: center;
+        display: none;
+      }
+      .win.show {
+        display: block;
+      }
+      .win h2 {
+        font-size: 1.6rem;
+        margin-bottom: 6px;
+      }
+      .win p {
+        color: #a9b4d0;
+        margin-bottom: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hud">
+      <div><span>Moves</span> <b id="moves">0</b></div>
+      <div><span>Time</span> <b id="time">0:00</b></div>
+      <div><span>Pairs</span> <b id="pairs">0/8</b></div>
+    </div>
+    <div id="board"></div>
+    <div class="win" id="win">
+      <h2>🎉 You matched them all!</h2>
+      <p id="winStats"></p>
+      <button onclick="newGame()">Play again</button>
+    </div>
+    <button id="restart" onclick="newGame()">Shuffle &amp; restart</button>
+
+    <script>
+      const SYMBOLS = ['🎮', '🚀', '👾', '🍄', '⭐', '🎲', '🔥', '💎'];
+      const board = document.getElementById('board');
+      const movesEl = document.getElementById('moves');
+      const timeEl = document.getElementById('time');
+      const pairsEl = document.getElementById('pairs');
+      const winEl = document.getElementById('win');
+      let first = null,
+        lock = false,
+        moves = 0,
+        matched = 0,
+        startTime = 0,
+        timer = null;
+
+      function shuffle(a) {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function fmt(s) {
+        const m = Math.floor(s / 60);
+        const ss = String(s % 60).padStart(2, '0');
+        return m + ':' + ss;
+      }
+
+      function tick() {
+        timeEl.textContent = fmt(Math.floor((Date.now() - startTime) / 1000));
+      }
+
+      function newGame() {
+        board.innerHTML = '';
+        winEl.classList.remove('show');
+        first = null;
+        lock = false;
+        moves = 0;
+        matched = 0;
+        movesEl.textContent = '0';
+        pairsEl.textContent = '0/8';
+        clearInterval(timer);
+        startTime = Date.now();
+        timeEl.textContent = '0:00';
+        timer = setInterval(tick, 500);
+
+        const deck = shuffle([...SYMBOLS, ...SYMBOLS]);
+        deck.forEach((sym) => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.dataset.sym = sym;
+          card.innerHTML = '<div class="face front">?</div><div class="face back">' + sym + '</div>';
+          card.addEventListener('click', () => flip(card));
+          board.appendChild(card);
+        });
+      }
+
+      function flip(card) {
+        if (lock || card === first || card.classList.contains('matched')) return;
+        if (card.classList.contains('flipped')) return;
+        card.classList.add('flipped');
+        if (!first) {
+          first = card;
+          return;
+        }
+        moves++;
+        movesEl.textContent = moves;
+        if (card.dataset.sym === first.dataset.sym) {
+          card.classList.add('matched');
+          first.classList.add('matched');
+          first = null;
+          matched++;
+          pairsEl.textContent = matched + '/8';
+          if (matched === 8) win();
+        } else {
+          lock = true;
+          const a = first,
+            b = card;
+          first = null;
+          setTimeout(() => {
+            a.classList.remove('flipped');
+            b.classList.remove('flipped');
+            lock = false;
+          }, 750);
+        }
+      }
+
+      function win() {
+        clearInterval(timer);
+        const secs = Math.floor((Date.now() - startTime) / 1000);
+        document.getElementById('winStats').textContent =
+          'Finished in ' + fmt(secs) + ' with ' + moves + ' moves.';
+        winEl.classList.add('show');
+      }
+
+      newGame();
+    </script>
+  </body>
+</html>

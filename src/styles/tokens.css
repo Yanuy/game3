@@ -1,0 +1,57 @@
+/* Design tokens — the single source of truth for Arcadia's look. */
+:root {
+  /* Surfaces */
+  --bg: #070a12;
+  --bg-2: #0b1020;
+  --surface: #121829;
+  --surface-2: #1a2338;
+  --surface-3: #232f4d;
+  --overlay: rgba(7, 10, 18, 0.72);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  /* Text */
+  --text: #eaf0ff;
+  --text-dim: #a9b4d0;
+  --text-faint: #6b7699;
+
+  /* Brand / accents */
+  --brand: #6ee7ff;
+  --brand-2: #a855f7;
+  --brand-3: #f472b6;
+  --accent-lime: #a3e635;
+  --accent-amber: #fbbf24;
+  --accent-red: #f87171;
+  --accent-green: #4ade80;
+
+  --grad-brand: linear-gradient(135deg, #6ee7ff 0%, #a855f7 55%, #f472b6 100%);
+  --grad-brand-dim: linear-gradient(135deg, rgba(110, 231, 255, 0.16), rgba(168, 85, 247, 0.16));
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', 'Noto Sans SC', sans-serif;
+  --font-display: 'Space Grotesk', var(--font-sans);
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  /* Radii */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-full: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --glow: 0 0 24px rgba(110, 231, 255, 0.35);
+
+  /* Layout */
+  --maxw: 1240px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 64px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 0.22s;
+}

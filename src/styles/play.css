@@ -1,0 +1,416 @@
+/* Immersive player, in-game overlay/menus, detail page, room lobby. */
+
+/* --- Detail page -------------------------------------------------------- */
+.detail {
+  padding: clamp(20px, 4vw, 40px) 0 60px;
+}
+.detail__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .detail__grid {
+    grid-template-columns: 1fr;
+  }
+}
+.detail__art {
+  position: relative;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line);
+}
+.detail__art canvas {
+  width: 100%;
+  height: 100%;
+}
+.detail__info h1 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+}
+.detail__tagline {
+  color: var(--text-dim);
+  font-size: 1.1rem;
+  margin-top: 6px;
+}
+.detail__desc {
+  color: var(--text-dim);
+  margin-top: 16px;
+  line-height: 1.7;
+}
+.detail__metarow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.detail__modes {
+  margin-top: 24px;
+  display: grid;
+  gap: 10px;
+}
+.mode-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-align: left;
+  transition: transform var(--dur) var(--ease), border-color var(--dur), background var(--dur);
+}
+.mode-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand);
+  background: var(--surface-2);
+}
+.mode-btn__icon {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--grad-brand-dim);
+  font-size: 20px;
+}
+.mode-btn__label {
+  font-weight: 700;
+  font-family: var(--font-display);
+}
+.mode-btn__desc {
+  color: var(--text-faint);
+  font-size: 0.85rem;
+}
+.mode-btn__go {
+  margin-left: auto;
+  color: var(--text-faint);
+}
+.controls-card {
+  margin-top: 22px;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.controls-card h4 {
+  font-family: var(--font-display);
+  margin-bottom: 10px;
+  color: var(--text);
+}
+.controls-card ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.controls-card li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--text-dim);
+  font-size: 0.92rem;
+}
+.attribution {
+  margin-top: 18px;
+  font-size: 0.85rem;
+  color: var(--text-faint);
+}
+.attribution a {
+  color: var(--brand);
+}
+
+/* --- Immersive player --------------------------------------------------- */
+.player {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: #05070d;
+}
+.player__bar {
+  height: 52px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: rgba(7, 10, 18, 0.9);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+.player__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.98rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.player__title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player__spacer {
+  flex: 1;
+}
+.player__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--text-dim);
+  border: 1px solid transparent;
+  transition: background var(--dur), color var(--dur), border-color var(--dur);
+}
+.icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+/* Host element that native games render into. */
+.game-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.game-canvas {
+  touch-action: none;
+  image-rendering: optimizeSpeed;
+  border-radius: 6px;
+}
+
+/* Embed iframe */
+.embed-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+.embed-fallback {
+  max-width: 460px;
+  text-align: center;
+  padding: 30px;
+  color: var(--text-dim);
+}
+.embed-fallback h3 {
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+/* --- In-game overlay (driven by engine/overlay.ts) --------------------- */
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.overlay-scrim {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  padding: 20px;
+}
+.overlay-scrim.is-dim {
+  background: var(--overlay);
+  backdrop-filter: blur(6px);
+}
+.overlay-panel {
+  width: min(440px, 92%);
+  padding: 28px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: pop 0.28s var(--ease);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+.overlay-title {
+  font-size: 1.7rem;
+  margin-bottom: 6px;
+}
+.overlay-subtitle {
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+.overlay-lines {
+  display: grid;
+  gap: 4px;
+  margin: 14px 0;
+  color: var(--text-dim);
+  font-size: 0.92rem;
+}
+.overlay-line {
+  font-variant-numeric: tabular-nums;
+}
+.overlay-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 18px;
+}
+.overlay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.7em 1.2em;
+  border-radius: var(--r-full);
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  transition: transform var(--dur) var(--ease), background var(--dur);
+}
+.overlay-btn:hover {
+  transform: translateY(-1px);
+  background: var(--surface-3);
+}
+.overlay-btn.is-primary {
+  background: var(--grad-brand);
+  color: #0a0a12;
+  border-color: transparent;
+  box-shadow: var(--glow);
+}
+.overlay-key {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--line);
+}
+
+.game-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translate(-50%, 20px);
+  padding: 10px 18px;
+  border-radius: var(--r-full);
+  background: rgba(7, 10, 18, 0.9);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur), transform var(--dur) var(--ease);
+}
+.game-toast.is-shown {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* HUD score readouts drawn as DOM (optional for games) */
+.hud {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  z-index: 4;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.hud__score {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 800;
+  opacity: 0.9;
+}
+
+/* --- Room lobby (online) ------------------------------------------------ */
+.lobby {
+  width: min(460px, 92%);
+  padding: 26px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+.lobby h3 {
+  font-size: 1.4rem;
+  margin-bottom: 6px;
+}
+.lobby p {
+  color: var(--text-dim);
+  margin-bottom: 16px;
+}
+.room-code {
+  font-family: var(--font-mono);
+  font-size: 2.4rem;
+  letter-spacing: 0.3em;
+  font-weight: 700;
+  color: var(--brand);
+  padding: 10px 0;
+  text-shadow: var(--glow);
+}
+.lobby__row {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.lobby input {
+  flex: 1;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  padding: 0.6em;
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+.lobby input:focus {
+  outline: none;
+  border-color: var(--brand);
+}
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  margin-right: 6px;
+}
+.status-dot.is-on {
+  background: var(--accent-green);
+  box-shadow: 0 0 8px var(--accent-green);
+}
+.net-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}

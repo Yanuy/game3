@@ -1,0 +1,303 @@
+/* App layout: header, footer, hero, sections, buttons, chips. */
+
+/* --- Buttons ------------------------------------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.7em 1.15em;
+  border-radius: var(--r-full);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  transition: transform var(--dur) var(--ease), background var(--dur), border-color var(--dur),
+    box-shadow var(--dur);
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--surface-3);
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(0);
+}
+.btn--primary {
+  background: var(--grad-brand);
+  color: #0a0a12;
+  border-color: transparent;
+  box-shadow: var(--glow);
+}
+.btn--primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 0 34px rgba(168, 85, 247, 0.5);
+}
+.btn--ghost {
+  background: transparent;
+}
+.btn--sm {
+  padding: 0.45em 0.8em;
+  font-size: 0.85rem;
+}
+.btn--lg {
+  padding: 0.85em 1.5em;
+  font-size: 1.05rem;
+}
+.btn--block {
+  width: 100%;
+}
+.btn[disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* --- Header ------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  backdrop-filter: blur(14px);
+  background: linear-gradient(to bottom, rgba(7, 10, 18, 0.85), rgba(7, 10, 18, 0.55));
+  border-bottom: 1px solid var(--line);
+}
+.site-header .container {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+.brand__mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--grad-brand);
+  color: #0a0a12;
+  font-size: 20px;
+  box-shadow: var(--glow);
+}
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+}
+.site-nav a {
+  padding: 8px 12px;
+  border-radius: var(--r-full);
+  color: var(--text-dim);
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: color var(--dur), background var(--dur);
+}
+.site-nav a:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.site-nav a[aria-current='page'] {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.header-spacer {
+  flex: 1;
+}
+.header-search {
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  .site-nav {
+    display: none;
+  }
+}
+
+/* --- Search ------------------------------------------------------------- */
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search input {
+  width: 100%;
+  padding: 0.6em 0.9em 0.6em 2.4em;
+  border-radius: var(--r-full);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  transition: border-color var(--dur), background var(--dur);
+}
+.search input::placeholder {
+  color: var(--text-faint);
+}
+.search input:focus {
+  outline: none;
+  border-color: var(--brand);
+  background: var(--surface-2);
+}
+.search .search__icon {
+  position: absolute;
+  left: 0.8em;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+.header-search input {
+  width: clamp(140px, 26vw, 320px);
+}
+
+/* --- Hero --------------------------------------------------------------- */
+.hero {
+  position: relative;
+  padding: clamp(48px, 9vw, 104px) 0 clamp(32px, 5vw, 56px);
+  overflow: hidden;
+}
+.hero__inner {
+  display: grid;
+  gap: 28px;
+  max-width: 780px;
+}
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: start;
+  padding: 6px 12px;
+  border-radius: var(--r-full);
+  background: var(--grad-brand-dim);
+  border: 1px solid var(--line-strong);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.hero h1 {
+  font-size: clamp(2.4rem, 7vw, 4.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.hero p.lead {
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  color: var(--text-dim);
+  max-width: 60ch;
+}
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-top: 8px;
+  color: var(--text-dim);
+}
+.hero__stats b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--text);
+}
+
+/* --- Sections ----------------------------------------------------------- */
+.section {
+  padding: clamp(28px, 5vw, 52px) 0;
+}
+.section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.section__head h2 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+.section__head p {
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+.section__link {
+  color: var(--brand);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.section__link:hover {
+  text-decoration: underline;
+}
+
+/* --- Category chips ----------------------------------------------------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.chip {
+  padding: 0.5em 0.95em;
+  border-radius: var(--r-full);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: color var(--dur), background var(--dur), border-color var(--dur), transform var(--dur);
+}
+.chip:hover {
+  color: var(--text);
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+}
+.chip.is-active {
+  color: #0a0a12;
+  background: var(--grad-brand);
+  border-color: transparent;
+}
+.chip .chip__count {
+  opacity: 0.6;
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Footer ------------------------------------------------------------- */
+.site-footer {
+  margin-top: 40px;
+  padding: 40px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-faint);
+  font-size: 0.9rem;
+}
+.site-footer .container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  align-items: center;
+  justify-content: space-between;
+}
+.site-footer a {
+  color: var(--text-dim);
+}
+.site-footer a:hover {
+  color: var(--text);
+}
+
+/* --- Empty / misc ------------------------------------------------------- */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-dim);
+}
+.empty-state .empty-glyph {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}

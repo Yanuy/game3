@@ -1,0 +1,28 @@
+{
+  "name": "arcadia",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Arcadia — a comprehensive online game portal: embed HTML5 games and play beautiful, original same-screen & online multiplayer games. Built to deploy on Cloudflare Pages.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit",
+    "worker:dev": "wrangler dev worker/index.ts",
+    "worker:deploy": "wrangler deploy",
+    "deploy": "npm run build && wrangler pages deploy dist"
+  },
+  "dependencies": {
+    "preact": "^10.25.4",
+    "preact-iso": "^2.9.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260721.1",
+    "@preact/preset-vite": "^2.10.1",
+    "@types/node": "^22.20.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7",
+    "wrangler": "^4.0.0"
+  }
+}
