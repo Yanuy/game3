@@ -14,13 +14,17 @@ Everything is code-split, asset-light (cover art and sound are generated procedu
 ## ✨ Features
 
 - **Unified catalog** of native + embedded games with search, category filters, and featured shelves.
-- **Original games** built on a custom engine:
+- **Nine original games** built on a custom engine:
   - **Neon Pong** — solo vs AI, local 2P, and online. Rally-based speed-up, particles, screen shake.
   - **Gravity Duel** — an original orbital artillery arena where gravity curves every bullet. Solo / local / online.
+  - **Pulse Duel** — an original arena duel where your *only* means of movement is the recoil of your own blasts.
+  - **Chain Reaction** — cascading-explosion territory strategy. Local, online, or vs AI.
+  - **Connect Four** — the drop-and-connect duel with a look-ahead minimax AI. Local & online.
+  - **Ultimate Tic-Tac-Toe** — the nested strategy classic with a thinking AI. Local & online.
+  - **Void Gunners** — a neon twin-stick wave-survival shooter with 2-player co-op.
   - **Snake Duel** — solo high-score run or a two-snake fight.
-  - **Ultimate Tic-Tac-Toe** — the nested strategy classic, with a thinking AI.
   - **2048 Neon** — the addictive slide-and-merge puzzle with buttery animations.
-- **Three ways to play together:** shared keyboard (same screen), online rooms via code, or the same rooms over a LAN.
+- **Three ways to play together:** shared keyboard (same screen), online rooms via code, or the same rooms over a LAN — with an automatic **WebRTC peer-to-peer** upgrade for direct, low-latency play.
 - **Zero-backend static deploy** for the whole portal; online multiplayer is an *optional* Cloudflare Worker.
 - **Procedural everything:** cover art is deterministic SVG per game; all sound effects are synthesized with the Web Audio API.
 - **Accessible & responsive:** real focusable menus, keyboard + gamepad + touch input, light/dark-agnostic neon theme, reduced-motion support.
@@ -187,10 +191,12 @@ export default function createMyGame(ctx: GameContext): GameHandle {
 Arcadia uses a **host-authoritative** model that keeps netcode simple and cheat-resistant:
 
 - Every peer opens a WebSocket to the same **Durable Object** (keyed by the room code). The object assigns a stable slot index (0 = host), relays `peer` messages, and tracks presence.
-- The **host** runs the authoritative simulation and broadcasts state snapshots (~30 Hz). **Guests** send their inputs and render the host's snapshots with light smoothing.
+- The **host** runs the authoritative simulation and broadcasts state snapshots (~30 Hz). **Guests** send their inputs and render the host's snapshots with light smoothing. Turn-based games (Connect Four, Chain Reaction, Ultimate Tic-Tac-Toe) instead exchange deterministic moves.
 - Games consume this through the transport-agnostic `NetChannel` interface, so the same game code runs solo, local, or online.
 
-Because bullet/ball state is small and the relay is a single edge object, latency on a LAN or within-region internet play is low. The model extends naturally to WebRTC data channels for direct peer-to-peer if desired.
+### WebRTC direct-connect
+
+For 2-player rooms the session then **transparently upgrades to a WebRTC data channel**: the WebSocket is used only to exchange signaling (offer/answer/ICE), after which game traffic flows peer-to-peer. On a LAN this connects directly through host ICE candidates for sub-millisecond latency; over the internet it uses STUN, and it falls back to the relay automatically if a direct path can't be established. The player HUD shows the live transport (`P2P` vs `Relay`) and round-trip time. This is invisible to games — they only ever see `NetChannel`. Configure STUN with `VITE_STUN_URLS`, or disable the upgrade with `VITE_DISABLE_RTC=1`.
 
 ---
 
@@ -204,10 +210,11 @@ Because bullet/ball state is small and the relay is a single edge object, latenc
 
 ## 🗺️ Roadmap ideas
 
-- WebRTC data-channel transport for P2P LAN rooms (relay as signaling only).
+- A TURN server for symmetric-NAT internet play (WebRTC P2P + relay fallback already ship).
+- Online play for the real-time co-op/versus games (Snake Duel, Void Gunners).
 - Gamepad remapping UI and 4-player local modes.
 - Persistent leaderboards (Cloudflare KV / D1).
-- More originals: a co-op wave shooter, a rhythm game, an asymmetric party game.
+- More originals: a rhythm game, an asymmetric party game, a co-op puzzler.
 - PWA install + offline shell.
 
 ---
